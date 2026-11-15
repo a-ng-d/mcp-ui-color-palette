@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-11-16
+
+### Changed
+
+- `generate_code`: the `colorSpace` description now states which formats it applies to (`css`, `scss`, `less`, `dtcg-tokens`) and that `tailwind-v4` supports `OKLCH` (`oklch()` values), any other value keeping HEX. The option is handled by the API (`@yelbolt/engine-ui-color-palette` `^1.12.2`); the MCP forwards the argument unchanged
+- The `ui-kit`, `style-dictionary-v3` and `universal-json` outputs of `generate_code` change with the API's engine update: see the API changelog 1.1.1 (`UIColor.Token.<Color><Stop>` for UIKit, one semantic block per color mode, corrected aliases and transparent shade encodings)
+
 ## [1.2.2] - 2026-10-16
 
 ### Fixed

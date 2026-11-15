@@ -141,7 +141,9 @@ export const registerPaletteTools = (server: McpServer, apiUrl: string): void =>
         colorSpace: z
           .enum(['RGB', 'LCH', 'OKLCH', 'LAB', 'OKLAB', 'HSL', 'HSLUV', 'HSV', 'CMYK', 'HEX', 'P3'])
           .optional()
-          .describe('Color space for output values (default: RGB)'),
+          .describe(
+            'Color space for output values (default: RGB). Applies to css, scss, less and dtcg-tokens. For tailwind-v4, OKLCH writes oklch() values; any other value keeps HEX.',
+          ),
         system: z
           .object({
             schema: zSystemSchema.describe('Taxonomy schema defining the structure of the color system'),

@@ -28,7 +28,7 @@ The `generate_code` tool expects:
 - `base`: base palette configuration
 - `themes`: array of theme configurations
 - `format` (optional)
-- `colorSpace` (optional)
+- `colorSpace` (optional): applies to `css`, `scss`, `less` and `dtcg-tokens`; for `tailwind-v4`, `OKLCH` writes `oklch()` values and any other value keeps HEX
 
 This mirrors the API `POST /v1/generate-code` contract and no longer uses a `paletteData` input.
 
