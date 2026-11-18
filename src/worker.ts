@@ -16,6 +16,25 @@ const createServer = (env: Env, token: string | undefined): McpServer => {
   return server
 }
 
+// ─── Static OAuth clients ─────────────────────────────────────────────────────
+
+interface StaticClient {
+  client_id: string
+  name?: string
+  redirect_uris: string[]
+}
+
+const parseStaticClients = (raw: string | undefined): StaticClient[] => {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as StaticClient[]
+    return Array.isArray(parsed) ? parsed.filter((c) => typeof c.client_id === 'string' && Array.isArray(c.redirect_uris)) : []
+  } catch {
+    console.error('Invalid STATIC_CLIENTS JSON, ignoring static clients')
+    return []
+  }
+}
+
 // ─── Dynamic Client Registration de-duplication ───────────────────────────────
 
 const DCR_CACHE_TTL_SECONDS = 60 * 60 * 24
@@ -58,6 +77,27 @@ export default {
         // ignore
       }
       regBody.token_endpoint_auth_method = 'none'
+
+      // Static clients: reuse a pre-registered Supabase client (one per product, so the
+      // consent screen shows the right name) instead of creating a new one per registration
+      const requestedUris = Array.isArray(regBody.redirect_uris) ? (regBody.redirect_uris as string[]) : []
+      const staticClient =
+        requestedUris.length > 0
+          ? parseStaticClients(env.STATIC_CLIENTS).find((client) => requestedUris.every((uri) => client.redirect_uris.includes(uri)))
+          : undefined
+      if (staticClient) {
+        return new Response(
+          JSON.stringify({
+            client_id: staticClient.client_id,
+            client_name: staticClient.name ?? regBody.client_name,
+            redirect_uris: requestedUris,
+            grant_types: regBody.grant_types ?? ['authorization_code', 'refresh_token'],
+            response_types: regBody.response_types ?? ['code'],
+            token_endpoint_auth_method: 'none',
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
 
       const cache = (caches as unknown as { default: Cache }).default
       const cacheKey = new Request(`${url.origin}/__dcr/${await hashRegistration(regBody)}`)
@@ -127,6 +167,12 @@ export default {
     }
 
     if (url.pathname === '/mcp') {
+      // Stateless server: no standalone SSE stream (GET) or session to close (DELETE).
+      // Spec-compliant 405 avoids long-lived streams that exhaust Worker memory.
+      if (request.method === 'GET' || request.method === 'DELETE') {
+        return new Response(null, { status: 405, headers: { Allow: 'POST, OPTIONS' } })
+      }
+
       const authHeader = request.headers.get('Authorization')
       const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined
 

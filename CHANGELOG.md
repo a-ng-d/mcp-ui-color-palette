@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.4] - 2026-11-18
+
+### Fixed
+
+- `/mcp` now answers `GET` and `DELETE` with `405 Method Not Allowed` (`Allow: POST, OPTIONS`). The server is stateless, so the standalone SSE stream opened by `GET` served no purpose and kept an `McpServer` (schemas, tools, keep-alive timer) alive per connection, which is the likely cause of the "Exceeded Memory" Worker errors
+
+### Added
+
+- Static OAuth clients: the `STATIC_CLIENTS` variable (JSON array of `{ client_id, name?, redirect_uris[] }`) lists pre-registered public Supabase clients. `/oauth/register` returns the matching client (all requested `redirect_uris` must belong to it) instead of creating a new OAuth client per registration. One client per product, so the consent screen shows the right name. Registrations that match no static client (e.g. Claude Code, which uses a random `localhost` port) still go through Dynamic Client Registration with the 24h cache. Configured for Claude (`claude.ai`, `claude.com`, `claude://` callbacks) and Figma Make
+
 ## [1.2.3] - 2026-11-16
 
 ### Changed

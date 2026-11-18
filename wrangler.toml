@@ -17,6 +17,11 @@ API_URL = "https://api.ui-color-palette.com"
 OAUTH_SERVER_URL = "https://zclweepgvqkrelyfwhma.supabase.co"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjbHdlZXBndnFrcmVseWZ3aG1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDY3NDI0NjIsImV4cCI6MjAyMjMxODQ2Mn0.EqxJsGA3LcJEpBPUhMriiSDyaj6GeB5zjhchSWT6sgA"
 
+STATIC_CLIENTS = '''[
+  {"client_id":"4fbc4f52-5884-4722-a531-7467bafc5a80","name":"Claude","redirect_uris":["https://claude.ai/api/mcp/auth_callback","https://claude.com/api/mcp/auth_callback","claude://claude.ai/mcp-auth-callback/sdk"]},
+  {"client_id":"cf132fa1-5097-458f-8107-7324cef37a0f","name":"Figma Make","redirect_uris":["https://www.figma.com/oauth/mcp/callback"]}
+]'''
+
 [observability]
 [observability.logs]
 enabled = true
