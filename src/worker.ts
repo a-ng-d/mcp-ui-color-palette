@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { createMcpHandler } from 'agents/mcp'
 import type { Env } from './types'
+import { AUTH_REQUIRED_TOOLS } from './helpers'
 import { registerPaletteTools } from './tools/palette'
 import { registerCommunityTools } from './tools/community'
 
@@ -51,11 +52,54 @@ const hashRegistration = async (body: Record<string, unknown>): Promise<string> 
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+// ─── OAuth challenge for account tools ────────────────────────────────────────
+const callsAuthRequiredTool = async (request: Request): Promise<boolean> => {
+  let body: unknown
+  try {
+    body = await request.clone().json()
+  } catch {
+    return false
+  }
+  const messages = Array.isArray(body) ? body : [body]
+  return messages.some((message) => {
+    if (typeof message !== 'object' || message === null) return false
+    const { method, params } = message as { method?: unknown; params?: { name?: unknown } | null }
+    return method === 'tools/call' && typeof params?.name === 'string' && AUTH_REQUIRED_TOOLS.has(params.name)
+  })
+}
+
+const unauthorized = (origin: string): Response =>
+  new Response(
+    JSON.stringify({
+      error: 'unauthorized',
+      error_description: 'Sign in with your UI Color Palette account to use this tool.',
+    }),
+    {
+      status: 401,
+      headers: {
+        'Content-Type': 'application/json',
+        'WWW-Authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
+      },
+    },
+  )
+
 // ─── Worker Entry Point ───────────────────────────────────────────────────────
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url)
+
+    if (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp') {
+      return new Response(
+        JSON.stringify({
+          resource: `${url.origin}/mcp`,
+          authorization_servers: [url.origin],
+          bearer_methods_supported: ['header'],
+          resource_name: 'UI Color Palette',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )
+    }
 
     if (url.pathname === '/.well-known/oauth-authorization-server') {
       const res = await fetch(`${env.OAUTH_SERVER_URL}/.well-known/oauth-authorization-server/auth/v1`)
@@ -175,6 +219,10 @@ export default {
 
       const authHeader = request.headers.get('Authorization')
       const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined
+
+      if (!token && request.method === 'POST' && (await callsAuthRequiredTool(request))) {
+        return unauthorized(url.origin)
+      }
 
       try {
         const handler = createMcpHandler(createServer(env, token), {

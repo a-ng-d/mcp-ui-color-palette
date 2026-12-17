@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.5] - 2026-12-18
+
+### Added
+
+- `/.well-known/oauth-protected-resource` (and `/.well-known/oauth-protected-resource/mcp`): Protected Resource Metadata (RFC 9728) pointing MCP clients to this server as the authorization server for `/mcp`
+
+### Changed
+
+- A `tools/call` to an account tool (`list_my_published_palettes`, `publish_palette`, `update_published_palette`, `share_published_palette`, `unshare_published_palette`, `unpublish_palette`) without a Bearer token now returns HTTP `401` with `WWW-Authenticate: Bearer resource_metadata="…"` instead of a tool error, so clients such as Claude start the OAuth sign-in. Every other request, `initialize` and read-only tools included, still works without a token
+
 ## [1.2.4] - 2026-11-18
 
 ### Fixed

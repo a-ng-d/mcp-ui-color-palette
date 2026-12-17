@@ -36,7 +36,9 @@ The MCP server calls versioned API routes and automatically prefixes requests wi
 
 ### Authentication
 
-Authenticated tools (`Auth: Yes`) use **OAuth 2.1**. MCP clients that support OAuth auto-configure via the discovery endpoint at `/.well-known/oauth-authorization-server`. The Bearer token is passed in the `Authorization` header and injected into every tool call automatically — no manual token parameter is needed.
+Authenticated tools (`Auth: Yes`) use **OAuth 2.1**. MCP clients that support OAuth auto-configure via the discovery endpoints at `/.well-known/oauth-protected-resource` (RFC 9728) and `/.well-known/oauth-authorization-server`. The Bearer token is passed in the `Authorization` header and injected into every tool call automatically — no manual token parameter is needed.
+
+Tools without auth work anonymously. Calling an authenticated tool without a token returns `401 Unauthorized` with a `WWW-Authenticate: Bearer resource_metadata="…"` header, which prompts the client to sign the user in.
 
 ### Published Palettes
 

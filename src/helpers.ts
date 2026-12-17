@@ -1,6 +1,15 @@
 export type AuthErrorResult = { content: Array<{ type: 'text'; text: string }>; isError: true }
 export type ApiCallResult = { content: Array<{ type: 'text'; text: string }>; isError?: boolean }
 
+export const AUTH_REQUIRED_TOOLS: ReadonlySet<string> = new Set([
+  'list_my_published_palettes',
+  'publish_palette',
+  'update_published_palette',
+  'share_published_palette',
+  'unshare_published_palette',
+  'unpublish_palette',
+])
+
 export const requireAuth = (token: string | undefined): AuthErrorResult | null => {
   if (token) return null
   return {
