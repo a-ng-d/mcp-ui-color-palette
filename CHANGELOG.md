@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.7] - 2026-12-18
+
+### Removed
+
+- `preview_palette`: the tool returned a markdown image whose URL carried the palette data (`/v1/preview?data=…`), so the chat client sent that data to an external server when rendering it, a pattern the Claude directory only allows after manual review. Previews are now produced client-side (inline swatches, or the readability report of the Claude plugin). The API `/v1/preview` endpoint is unchanged
+
+### Changed
+
+- `get_palette`: the tool and `compact` descriptions now only describe what is returned, without usage instructions for the model or references to other tools
+
 ## [1.2.6] - 2026-12-18
 
 ### Removed
