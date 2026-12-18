@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.6] - 2026-12-18
+
+### Removed
+
+- `generate_colors_from_prompt`: the tool forwarded the prompt text to a third-party AI provider (Mistral AI), which the Claude directory only allows after manual review. In Claude, the model itself turns a description into source colors and passes them to `create_color_harmony` or `get_palette`. The API endpoint (`/generate-colors-from-prompts`) is unchanged and still serves the Figma plugin and the web app
+
 ## [1.2.5] - 2026-12-18
 
 ### Added

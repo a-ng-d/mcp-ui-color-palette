@@ -159,28 +159,6 @@ export const registerPaletteTools = (server: McpServer, apiUrl: string): void =>
   )
 
   server.registerTool(
-    'generate_colors_from_prompt',
-    {
-      description: 'Generate a color palette from a natural language description using AI (Mistral)',
-      annotations: {
-        title: 'Generate Colors from Prompt',
-        readOnlyHint: true,
-      },
-      inputSchema: {
-        prompt: z
-          .string()
-          .min(1)
-          .max(500)
-          .trim()
-          .describe(
-            'Natural language description of the desired color palette, max 500 characters (e.g. "a warm sunset palette with oranges and pinks")',
-          ),
-      },
-    },
-    async ({ prompt }) => apiCall(apiUrl, '/generate-colors-from-prompts', { body: { prompt } }),
-  )
-
-  server.registerTool(
     'preview_palette',
     {
       description:
