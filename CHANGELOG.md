@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.8] - 2026-12-27
+
+### Fixed
+
+- `/oauth/register` no longer creates a new OAuth client for each Google Antigravity registration: its callback (`https://antigravity.google/oauth-callback`) is now listed in `STATIC_CLIENTS` and reuses a single Supabase client. The 24h Dynamic Client Registration cache did not prevent the duplicates, because the Cache API is local to each Cloudflare data center
+
 ## [1.2.7] - 2026-12-18
 
 ### Removed
