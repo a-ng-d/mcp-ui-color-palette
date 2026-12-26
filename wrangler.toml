@@ -19,7 +19,8 @@ SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 
 STATIC_CLIENTS = '''[
   {"client_id":"4fbc4f52-5884-4722-a531-7467bafc5a80","name":"Claude","redirect_uris":["https://claude.ai/api/mcp/auth_callback","https://claude.com/api/mcp/auth_callback","claude://claude.ai/mcp-auth-callback/sdk"]},
-  {"client_id":"cf132fa1-5097-458f-8107-7324cef37a0f","name":"Figma Make","redirect_uris":["https://www.figma.com/oauth/mcp/callback"]}
+  {"client_id":"cf132fa1-5097-458f-8107-7324cef37a0f","name":"Figma Make","redirect_uris":["https://www.figma.com/oauth/mcp/callback"]},
+  {"client_id":"873647e9-be2e-420e-8b96-42a03a6c766e","name":"Google Antigravity","redirect_uris":["https://antigravity.google/oauth-callback"]}
 ]'''
 
 [observability]
